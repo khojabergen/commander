@@ -1,0 +1,2 @@
+# Test fixtures must keep their exact bytes on every OS
+crates/core/src/**/fixtures/** -text
