@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-base: #1b1a18;
+  --color-rail: #161513;
+  --color-panel: #232220;
+  --color-raised: #2c2a27;
+  --color-line: #3a3733;
+  --color-fg: #ece7dd;
+  --color-muted: #9a938a;
+  --color-accent: #e0a93b;
+  --color-accent-strong: #c9922a;
+  --color-danger: #d9534f;
+  --color-selection: rgb(224 169 59 / 0.15);
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
