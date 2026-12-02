@@ -7,6 +7,7 @@ import DatabaseTab from "./components/databases/DatabaseTab.vue";
 import TunnelsPanel from "./components/forwards/TunnelsPanel.vue";
 import HostsView from "./components/hosts/HostsView.vue";
 import KeychainView from "./components/keychain/KeychainView.vue";
+import LocalSessionsPanel from "./components/layout/LocalSessionsPanel.vue";
 import Sidebar from "./components/layout/Sidebar.vue";
 import StatusBar from "./components/layout/StatusBar.vue";
 import TabBar from "./components/layout/TabBar.vue";
@@ -26,6 +27,7 @@ import { useForwardsStore } from "./stores/forwards";
 import { useGroupsStore } from "./stores/groups";
 import { useHostsStore } from "./stores/hosts";
 import { useKeysStore } from "./stores/keys";
+import { useLocalSessionsStore } from "./stores/localSessions";
 import { useSessionsStore } from "./stores/sessions";
 import { useSettingsStore } from "./stores/settings";
 import { useSnippetsStore } from "./stores/snippets";
@@ -35,7 +37,13 @@ import type { TabKind } from "./types";
 const ui = useUiStore();
 const sessions = useSessionsStore();
 const locked = ref<boolean | null>(null);
-const views: Record<TabKind, Component> = { terminal: TerminalPane, sftp: SftpView, database: DatabaseTab, claude: ClaudePane };
+const views: Record<TabKind, Component> = {
+  terminal: TerminalPane,
+  sftp: SftpView,
+  database: DatabaseTab,
+  claude: ClaudePane,
+  local: TerminalPane,
+};
 useClaudeStore();
 const stores = [
   useHostsStore(),
@@ -45,6 +53,7 @@ const stores = [
   useForwardsStore(),
   useSnippetsStore(),
   useDatabasesStore(),
+  useLocalSessionsStore(),
 ];
 
 function onKey(e: KeyboardEvent) {
@@ -75,6 +84,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   <VaultRecovery v-if="locked" @unlocked="start" />
   <div v-else-if="locked === false" class="flex h-full">
     <Sidebar />
+    <LocalSessionsPanel v-if="ui.sessionsPanel" />
     <main class="flex min-w-0 flex-1 flex-col">
       <TabBar />
       <div v-show="sessions.active" class="relative min-h-0 flex-1">

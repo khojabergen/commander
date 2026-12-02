@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Database, KeyRound, ScrollText, Server, Settings } from "lucide-vue-next";
+import { Database, KeyRound, PanelLeft, ScrollText, Server, Settings } from "lucide-vue-next";
 import type { Component } from "vue";
 import mark from "../../assets/mark.svg";
 import { useSessionsStore } from "../../stores/sessions";
@@ -35,6 +35,16 @@ const items: { view: View; label: string; icon: Component }[] = [
       @click="show(item.view)"
     >
       <component :is="item.icon" :size="18" />
+    </button>
+    <button
+      class="nav-item mt-auto"
+      :class="{ 'text-fg': ui.sessionsPanel }"
+      :aria-pressed="ui.sessionsPanel"
+      aria-label="Local sessions panel"
+      :title="ui.sessionsPanel ? 'Hide local sessions' : 'Show local sessions'"
+      @click="ui.sessionsPanel = !ui.sessionsPanel"
+    >
+      <PanelLeft :size="18" />
     </button>
   </nav>
 </template>

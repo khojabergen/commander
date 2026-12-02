@@ -21,7 +21,7 @@ export const useSessionsStore = defineStore("sessions", () => {
   const lastTerminal = computed(() => tabs.value.find((tab) => tab.key === lastTerminalKey.value) ?? null);
 
   watch(active, (tab) => {
-    if (tab?.kind === "terminal") lastTerminalKey.value = tab.key;
+    if (tab?.kind === "terminal" || tab?.kind === "local") lastTerminalKey.value = tab.key;
   });
 
   function forget(id: string) {
@@ -87,6 +87,7 @@ export const useSessionsStore = defineStore("sessions", () => {
     sftp: sftp.close,
     database: databases.close,
     claude: async () => {},
+    local: api.close,
   };
 
   function disconnect(kind: TabKind, id: string) {
@@ -114,20 +115,28 @@ export const useSessionsStore = defineStore("sessions", () => {
     }
   }
 
+  function listedWith(tab: Tab | null) {
+    const local = tab?.kind === "local";
+    return tabs.value.filter((item) => (item.kind === "local") === local);
+  }
+
   function close(key: number) {
     const index = tabs.value.findIndex((tab) => tab.key === key);
     if (index < 0) return;
+    const peers = listedWith(tabs.value[index]);
+    const at = peers.findIndex((tab) => tab.key === key);
     release(tabs.value[index]);
     tabs.value.splice(index, 1);
-    if (activeKey.value === key) activeKey.value = tabs.value[Math.min(index, tabs.value.length - 1)]?.key ?? null;
+    if (activeKey.value === key) activeKey.value = (peers[at + 1] ?? peers[at - 1])?.key ?? null;
   }
 
   function cycle(step: number) {
-    const count = tabs.value.length;
+    const peers = listedWith(active.value);
+    const count = peers.length;
     if (!count) return;
-    const index = tabs.value.findIndex((tab) => tab.key === activeKey.value);
+    const index = peers.findIndex((tab) => tab.key === activeKey.value);
     const next = index < 0 ? (step > 0 ? 0 : count - 1) : (index + step + count) % count;
-    activeKey.value = tabs.value[next].key;
+    activeKey.value = peers[next].key;
   }
 
   function answerHostKey(request: HostKeyRequest, accept: boolean, remember: boolean) {

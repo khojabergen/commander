@@ -3,6 +3,7 @@ use commander_core::db::Connection;
 use commander_core::model::Forward;
 use commander_core::mysql::DbSession;
 use commander_core::postgres::PgSession;
+use commander_core::pty::Shell;
 use commander_core::sftp::Sftp;
 use commander_core::ssh::forward::{Local, Tunnel};
 use commander_core::ssh::{Db, HostKeyAnswer, Reply, Session};
@@ -10,8 +11,9 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use uuid::Uuid;
 
-/// State shared by all commands: the database connection, the vault, the open terminal, SFTP,
-/// forwarding and database connections, and the port forwarding rules that are running.
+/// State shared by all commands: the database connection, the vault, the open terminal, local
+/// shell, SFTP, forwarding and database connections, and the port forwarding rules that are
+/// running.
 pub struct AppState {
     db: Db,
     /// Encrypts and decrypts the `*_enc` columns.
@@ -34,6 +36,8 @@ pub struct SessionHandle {
 /// What a session runs. All kinds share one registry so host key and auth answers reach any.
 pub enum Conn {
     Terminal(Session),
+    /// A shell on this computer, shown like a terminal.
+    Shell(Shell),
     Sftp(Sftp),
     /// The dedicated connection that carries the port forwards of a host.
     Tunnel(Tunnel),
@@ -89,7 +93,7 @@ impl AppState {
         self.db.clone()
     }
 
-    /// Locks the registry of terminal and SFTP sessions.
+    /// Locks the registry of open sessions of every kind.
     pub fn sessions(&self) -> MutexGuard<'_, HashMap<Uuid, SessionHandle>> {
         self.sessions.lock().unwrap_or_else(PoisonError::into_inner)
     }

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Local sessions: shells on this computer started in a folder with an optional start command, listed by folder in a panel on the left and saved between runs.
+
 ## [0.1.0] - 2026-11-23
 
 Initial public release.

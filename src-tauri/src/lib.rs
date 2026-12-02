@@ -3,12 +3,13 @@ mod state;
 
 use commander_core::{Error, Vault, db, live};
 use commands::{
-    databases, dumps, forwards, groups, hosts, import, keys, local, mcp, sessions, settings, sftp,
-    snippets, vault,
+    databases, dumps, forwards, groups, hosts, import, keys, local, local_sessions, mcp, sessions,
+    settings, sftp, snippets, vault,
 };
-use state::AppState;
+use state::{AppState, Conn};
 use std::sync::OnceLock;
 use tauri::menu::{Menu, PredefinedMenuItem, Submenu};
+use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Emitter, Manager, RunEvent, Runtime};
 
 /// The token this window wrote to the live file, so it removes the file only while it is still its own.
@@ -54,6 +55,16 @@ pub fn run() {
                 Err(e) => return Err(e.into()),
             }
             Ok(())
+        })
+        // A reloaded page has lost its tabs, so the terminals and local shells they owned end.
+        .on_page_load(|webview, payload| {
+            if let (PageLoadEvent::Started, Some(state)) =
+                (payload.event(), webview.try_state::<AppState>())
+            {
+                state
+                    .sessions()
+                    .retain(|_, handle| !matches!(handle.conn, Conn::Terminal(_) | Conn::Shell(_)));
+            }
         })
         .invoke_handler(tauri::generate_handler![
             vault::vault_locked_out,
@@ -115,6 +126,11 @@ pub fn run() {
             sessions::session_close,
             sessions::session_answer_host_key,
             sessions::session_answer_prompt,
+            local_sessions::local_sessions_list,
+            local_sessions::local_sessions_create,
+            local_sessions::local_sessions_update,
+            local_sessions::local_sessions_delete,
+            local_sessions::local_session_open,
             forwards::forwards_list,
             forwards::forwards_list_all,
             forwards::forwards_create,

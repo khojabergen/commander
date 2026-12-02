@@ -23,6 +23,7 @@ export function clamp(key: Limited, raw: unknown) {
 
 export const useSettingsStore = defineStore("settings", () => {
   const values = ref<Settings>({});
+  const loaded = ref(false);
   const fontSize = computed(() => clamp("terminal.font_size", values.value["terminal.font_size"]));
   const scrollback = computed(() => clamp("terminal.scrollback", values.value["terminal.scrollback"]));
   const lineHeight = computed(() => clamp("terminal.line_height", values.value["terminal.line_height"]) / 100);
@@ -36,6 +37,7 @@ export const useSettingsStore = defineStore("settings", () => {
 
   async function load() {
     values.value = await api.getAll();
+    loaded.value = true;
   }
 
   async function set(key: string, value: unknown) {
@@ -45,6 +47,7 @@ export const useSettingsStore = defineStore("settings", () => {
 
   return {
     values,
+    loaded,
     fontSize,
     scrollback,
     lineHeight,

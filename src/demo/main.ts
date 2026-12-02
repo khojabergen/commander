@@ -3,10 +3,10 @@ import type { Settings } from "../types";
 import { handler } from "./ipc";
 
 const screen = new URLSearchParams(location.search).get("screen") ?? "hosts";
-const settings: Settings =
-  screen === "themes"
-    ? { "terminal.theme": "tokyo-night" }
-    : { "terminal.cursor_blink": false };
+const settings: Settings = {
+  "ui.sessions_panel": false,
+  ...(screen === "themes" ? { "terminal.theme": "tokyo-night" } : { "terminal.cursor_blink": false }),
+};
 
 Object.defineProperty(navigator, "userAgent", {
   value: navigator.userAgent.replace(/\([^)]*\)/, "(Macintosh; Intel Mac OS X 10_15_7)"),

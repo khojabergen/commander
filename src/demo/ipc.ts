@@ -34,6 +34,8 @@ export function handler(settings: Settings) {
         return data.forwards;
       case "snippets_list":
         return data.snippets;
+      case "local_sessions_list":
+        return [];
       case "db_connections_list":
         return data.dbConnections;
       case "settings_get_all":

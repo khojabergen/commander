@@ -282,6 +282,16 @@ export interface Snippet extends SnippetInput {
   sort: number;
 }
 
+export interface LocalSessionInput {
+  folder: string;
+  name: string;
+  command: string;
+}
+
+export interface LocalSession extends LocalSessionInput {
+  id: string;
+}
+
 export interface ImportPreview {
   alias: string;
   host_name: string;
@@ -336,7 +346,7 @@ export interface PromptRequest {
   tunnel: string | null;
 }
 
-export type TabKind = "terminal" | "sftp" | "database" | "claude";
+export type TabKind = "terminal" | "sftp" | "database" | "claude" | "local";
 
 export type LiveEvent =
   | {

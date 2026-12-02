@@ -142,6 +142,24 @@ pub struct SnippetInput {
     pub command: String,
 }
 
+/// A saved shell on this computer, started in `folder`.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct LocalSession {
+    pub id: String,
+    pub folder: String,
+    pub name: String,
+    /// Typed into the shell once it starts; empty for the shell alone.
+    pub command: String,
+}
+
+/// Editable fields of a local session for create and update.
+#[derive(Debug, Clone, Deserialize)]
+pub struct LocalSessionInput {
+    pub folder: String,
+    pub name: String,
+    pub command: String,
+}
+
 /// A flat host group.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Group {

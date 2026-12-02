@@ -26,7 +26,7 @@ const matches = computed(() => {
 });
 
 const problem = computed(() =>
-  props.host || sessions.active?.kind === "terminal"
+  props.host || sessions.active?.kind === "terminal" || sessions.active?.kind === "local"
     ? null
     : "The active tab is not a terminal. Switch to a terminal tab, or use Run snippet on a host.",
 );

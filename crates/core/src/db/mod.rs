@@ -6,6 +6,7 @@ pub mod groups;
 pub mod hosts;
 pub mod keys;
 pub mod known_hosts;
+pub mod local_sessions;
 pub mod settings;
 pub mod snippets;
 
@@ -25,6 +26,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/005_snippets.sql"),
     include_str!("migrations/006_db_connections.sql"),
     include_str!("migrations/007_db_engine.sql"),
+    include_str!("migrations/008_local_sessions.sql"),
 ];
 
 /// Database file in the per-user app data dir.

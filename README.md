@@ -48,6 +48,13 @@ Commander is a desktop SSH client in the spirit of Termius that keeps everything
 
 Without a selection, `Ctrl+C` goes to the remote program as usual.
 
+### Local sessions
+
+- A panel on the left lists shells on this computer, grouped by the folder they run in. Pick a folder, give the session a name and an optional start command (for example `claude`), and it opens in the same terminal as an SSH session, with the same themes, find, copy, paste and snippets.
+- The start command is typed into your shell (PowerShell on Windows, your login shell on macOS), so the shell stays when the command exits. A folder can have several sessions.
+- Sessions keep running while you work in other tabs and views. They are saved: after Commander restarts they are listed as stopped and start again with a click.
+- While a local session is in front, the next and previous tab shortcuts move between local sessions, and close tab stops the one in front.
+
 ### Themes
 
 ![Terminal theme settings with the built-in themes and a live preview](docs/screenshots/themes.png)
@@ -188,7 +195,7 @@ While the app runs it also writes `mcp-live.json` to the same folder: the local 
 
 ## Reset the vault
 
-If the vault key disappears from the keychain (system reinstall, profile reset), Commander opens a recovery screen instead of creating a new key silently. Restore the keychain entry and restart, or type `RESET` and choose **Start fresh**: it deletes every saved password, key and passphrase and creates a new key. Hosts, groups, database connections, tunnels, snippets and known host keys stay.
+If the vault key disappears from the keychain (system reinstall, profile reset), Commander opens a recovery screen instead of creating a new key silently. Restore the keychain entry and restart, or type `RESET` and choose **Start fresh**: it deletes every saved password, key and passphrase and creates a new key. Hosts, groups, database connections, tunnels, snippets, local sessions and known host keys stay.
 
 To wipe everything, quit Commander, delete the data folder above, and remove the key:
 
@@ -240,7 +247,7 @@ This builds `commander-mcp` and the frontend, bundles the MCP server next to the
 
 | Path | What it is |
 |---|---|
-| `crates/core` | `commander-core`: SSH sessions and port forwarding (russh), SFTP and the transfer queue, SQLite storage and migrations, the vault, the MySQL and PostgreSQL clients and their export, `~/.ssh/config` import. No Tauri dependency, so it is tested on its own. |
+| `crates/core` | `commander-core`: SSH sessions and port forwarding (russh), local shells (portable-pty), SFTP and the transfer queue, SQLite storage and migrations, the vault, the MySQL and PostgreSQL clients and their export, `~/.ssh/config` import. No Tauri dependency, so it is tested on its own. |
 | `crates/mcp` | `commander-mcp`: the MCP server on stdio (rmcp) and its side of the live link to the window. |
 | `src-tauri` | The Tauri app: commands that wrap the core, session events, and the listener for the live view. |
 | `src` | The Vue 3 frontend: views, Pinia stores, xterm.js terminals, themes and shortcuts. |

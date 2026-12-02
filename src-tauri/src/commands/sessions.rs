@@ -190,16 +190,20 @@ pub(crate) fn forward(
 /// Sends keyboard input to a session.
 #[tauri::command]
 pub fn session_write(state: State<'_, AppState>, id: Uuid, data: Vec<u8>) {
-    if let Some(Conn::Terminal(session)) = state.sessions().get(&id).map(|h| &h.conn) {
-        session.write(data);
+    match state.sessions().get(&id).map(|h| &h.conn) {
+        Some(Conn::Terminal(session)) => session.write(data),
+        Some(Conn::Shell(shell)) => shell.write(data),
+        _ => {}
     }
 }
 
 /// Resizes a session's terminal.
 #[tauri::command]
 pub fn session_resize(state: State<'_, AppState>, id: Uuid, cols: u32, rows: u32) {
-    if let Some(Conn::Terminal(session)) = state.sessions().get(&id).map(|h| &h.conn) {
-        session.resize(cols, rows);
+    match state.sessions().get(&id).map(|h| &h.conn) {
+        Some(Conn::Terminal(session)) => session.resize(cols, rows),
+        Some(Conn::Shell(shell)) => shell.resize(cols, rows),
+        _ => {}
     }
 }
 

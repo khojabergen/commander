@@ -6,6 +6,7 @@ pub mod hosts;
 pub mod import;
 pub mod keys;
 pub mod local;
+pub mod local_sessions;
 pub mod mcp;
 pub mod sessions;
 pub mod settings;

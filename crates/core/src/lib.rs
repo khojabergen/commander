@@ -8,6 +8,7 @@ pub mod live;
 pub mod model;
 pub mod mysql;
 pub mod postgres;
+pub mod pty;
 pub mod sftp;
 pub mod ssh;
 pub mod vault;

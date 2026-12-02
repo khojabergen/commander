@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Bot, Database, FolderOpen, X } from "lucide-vue-next";
+import { computed } from "vue";
 import { keys } from "../../shortcuts";
 import { useClaudeStore } from "../../stores/claude";
 import { useSessionsStore } from "../../stores/sessions";
@@ -7,14 +8,15 @@ import QuickConnect from "./QuickConnect.vue";
 
 const sessions = useSessionsStore();
 const claude = useClaudeStore();
+const tabs = computed(() => sessions.tabs.filter((tab) => tab.kind !== "local"));
 </script>
 
 <template>
   <header class="topbar">
     <QuickConnect />
-    <div v-if="sessions.tabs.length" class="tabs" role="tablist" aria-label="Sessions">
+    <div v-if="tabs.length" class="tabs" role="tablist" aria-label="Sessions">
       <div
-        v-for="tab in sessions.tabs"
+        v-for="tab in tabs"
         :key="tab.key"
         class="tab"
         :class="[tab.kind, { active: tab.key === sessions.activeKey, closed: sessions.status(tab).status === 'closed' }]"

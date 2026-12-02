@@ -23,8 +23,10 @@ import {
   X,
 } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { open as openLocal } from "../../api/localSessions";
 import * as api from "../../api/sessions";
 import { keys, shortcut } from "../../shortcuts";
+import { useLocalSessionsStore } from "../../stores/localSessions";
 import { useSessionsStore } from "../../stores/sessions";
 import { useSettingsStore } from "../../stores/settings";
 import { useSnippetsStore } from "../../stores/snippets";
@@ -36,6 +38,9 @@ const sessions = useSessionsStore();
 const settings = useSettingsStore();
 const snippets = useSnippetsStore();
 const ui = useUiStore();
+const local = props.tab.kind === "local";
+const localSessions = useLocalSessionsStore();
+const folder = computed(() => localSessions.items.find((item) => item.id === props.tab.target)?.folder ?? "");
 
 const host = ref<HTMLDivElement>();
 const menuEl = ref<HTMLDivElement>();
@@ -73,10 +78,9 @@ let queued: number[] = [];
 let flushing = false;
 
 async function send(bytes: Uint8Array) {
-  const id = props.tab.sessionId;
-  if (!id) return;
   queued = queued.concat(Array.from(bytes));
-  if (flushing) return;
+  const id = props.tab.sessionId;
+  if (!id || flushing) return;
   flushing = true;
   while (queued.length) {
     const chunk = queued;
@@ -180,8 +184,10 @@ function refit() {
 async function connect() {
   const channel = new Channel<ArrayBuffer>((data) => term.write(new Uint8Array(data)));
   const { cols, rows } = term;
+  queued = [];
   term.focus();
-  await sessions.connect(props.tab, () => api.open(props.tab.target, cols, rows, channel));
+  await sessions.connect(props.tab, () => (local ? openLocal : api.open)(props.tab.target, cols, rows, channel));
+  send(new Uint8Array());
   const id = props.tab.sessionId;
   if (id && (term.cols !== cols || term.rows !== rows)) api.resize(id, term.cols, term.rows).catch(() => {});
 }
@@ -239,7 +245,9 @@ onBeforeUnmount(() => {
   <div v-show="active" class="terminal-pane" :style="{ '--term-bg': settings.theme.colors.background }">
     <header class="pane-header">
       <span class="truncate">{{ tab.title }}</span>
+      <span v-if="local" class="selectable mono-meta" :title="folder">{{ folder }}</span>
       <button
+        v-else
         class="btn btn-sm"
         title="Browse this host's files over SFTP"
         @click="sessions.open(tab.target, tab.title, tab.color, 'sftp')"
@@ -335,13 +343,13 @@ onBeforeUnmount(() => {
 
     <div v-if="state.status === 'connecting'" class="terminal-notice" role="status">
       <LoaderCircle :size="15" class="animate-spin text-accent" />
-      Connecting to {{ tab.title }}
+      {{ local ? "Starting" : "Connecting to" }} {{ tab.title }}
     </div>
     <div v-else-if="state.status === 'closed'" class="terminal-notice" role="status">
-      <span class="min-w-0 flex-1 break-words">{{ state.reason ?? "Connection closed" }}</span>
+      <span class="min-w-0 flex-1 break-words">{{ state.reason ?? (local ? "Process exited" : "Connection closed") }}</span>
       <button class="btn btn-primary" @click="connect">
         <RotateCw :size="14" />
-        Reconnect
+        {{ local ? "Restart" : "Reconnect" }}
       </button>
     </div>
   </div>

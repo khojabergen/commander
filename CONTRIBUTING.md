@@ -35,7 +35,7 @@ cargo test --workspace
 npm run build
 ```
 
-`cargo test` needs no network, database or keychain: the SSH and SFTP tests run against an in-process server on 127.0.0.1, and the vault tests use a mock keychain entry.
+`cargo test` needs no network, database or keychain: the SSH and SFTP tests run against an in-process server on 127.0.0.1, and the vault tests use a mock keychain entry. The local shell test starts your own shell (PowerShell on Windows, your login shell on macOS) with your profile and types one command into it.
 
 ## Database integration tests
 
